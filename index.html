@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TrafficIQ — Smarter Traffic. Safer Streets. Saved Time.</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #030810;
+    --bg-panel: #060e1c;
+    --bg-card: #0a1628;
+    --accent-cyan: #00e5ff;
+    --accent-orange: #ff5722;
+    --accent-green: #00e676;
+    --accent-red: #c62828;
+    --text-primary: #e8f4fd;
+    --text-secondary: #7fa8c9;
+    --text-muted: #3d5a72;
+    --border: rgba(0, 229, 255, 0.12);
+    --glow-cyan: 0 0 40px rgba(0, 229, 255, 0.3);
+    --glow-orange: 0 0 40px rgba(255, 87, 34, 0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ── GRID BG ── */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(3, 8, 16, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: 4px;
+    color: var(--accent-cyan);
+    text-shadow: var(--glow-cyan);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--accent-orange); }
+
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+
+  .nav-links a {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.3s, text-shadow 0.3s;
+  }
+
+  .nav-links a:hover {
+    color: var(--accent-cyan);
+    text-shadow: 0 0 12px var(--accent-cyan);
+  }
+
+  .nav-cta {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    padding: 10px 24px;
+    background: transparent;
+    border: 1px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    cursor: pointer;
+    transition: all 0.3s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .nav-cta:hover {
+    background: var(--accent-cyan);
+    color: var(--bg-deep);
+    box-shadow: var(--glow-cyan);
+  }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 100px 48px 60px;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+
+  .orb1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,255,0.12) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+
+  .orb2 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,87,34,0.1) 0%, transparent 70%);
+    bottom: -100px; left: -100px;
+    animation: orbFloat 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes orbFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    text-align: center;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    padding: 6px 16px;
+    margin-bottom: 28px;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    animation: fadeSlideDown 0.8s ease both;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 8px var(--accent-cyan);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    line-height: 1.05;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+    animation: fadeSlideDown 0.8s 0.15s ease both;
+  }
+
+  .hero-title .cyan { color: var(--accent-cyan); text-shadow: 0 0 60px rgba(0,229,255,0.5); }
+  .hero-title .orange { color: var(--accent-orange); text-shadow: 0 0 60px rgba(255,87,34,0.5); }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    max-width: 640px;
+    margin: 0 auto 40px;
+    font-weight: 300;
+    animation: fadeSlideDown 0.8s 0.3s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeSlideDown 0.8s 0.45s ease both;
+  }
+
+  .btn-primary {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--accent-cyan), #0097a7);
+    color: var(--bg-deep);
+    border: none;
+    cursor: pointer;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(0, 229, 255, 0.4);
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0, 229, 255, 0.6); }
+
+  .btn-secondary {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    padding: 14px 36px;
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid rgba(255,255,255,0.2);
+    cursor: pointer;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: all 0.3s;
+  }
+
+  .btn-secondary:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: rgba(6, 14, 28, 0.7);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+  }
+
+  .stat-item {
+    flex: 1;
+    max-width: 280px;
+    padding: 32px 24px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .stat-item:last-child { border-right: none; }
+
+  .stat-item::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+
+  .stat-item:hover::before { transform: scaleX(1); }
+  .stat-item:hover { background: rgba(0, 229, 255, 0.03); }
+
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--accent-cyan);
+    text-shadow: 0 0 30px rgba(0,229,255,0.5);
+    display: block;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-num.orange { color: var(--accent-orange); text-shadow: 0 0 30px rgba(255,87,34,0.5); }
+  .stat-num.green { color: var(--accent-green); text-shadow: 0 0 30px rgba(0,230,118,0.5); }
+
+  .stat-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* ── SECTIONS ── */
+  section { position: relative; z-index: 2; }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 100px 48px;
+  }
+
+  .section-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 60px;
+    height: 1px;
+    background: var(--accent-cyan);
+    opacity: 0.4;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  .section-desc {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    max-width: 560px;
+    font-weight: 300;
+  }
+
+  /* ── PROBLEM SECTION ── */
+  #problem { background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-panel) 100%); }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 60px;
+  }
+
+  .problem-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  }
+
+  .problem-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent-orange);
+    opacity: 0.6;
+  }
+
+  .problem-card:hover {
+    border-color: rgba(255, 87, 34, 0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(255,87,34,0.1);
+  }
+
+  .problem-icon {
+    width: 48px; height: 48px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    background: rgba(255, 87, 34, 0.1);
+    border: 1px solid rgba(255, 87, 34, 0.2);
+    margin-bottom: 20px;
+  }
+
+  .problem-card h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    color: var(--text-primary);
+  }
+
+  .problem-card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .stat-badge {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 4px 12px;
+    background: rgba(255, 87, 34, 0.1);
+    border: 1px solid rgba(255, 87, 34, 0.3);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    color: var(--accent-orange);
+    font-weight: 700;
+  }
+
+  /* ── SOLUTION SECTION ── */
+  #solution { background: var(--bg-panel); }
+
+  .solution-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    margin-top: 60px;
+  }
+
+  .solution-visual {
+    position: relative;
+  }
+
+  .dashboard-mock {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(0,229,255,0.1);
+  }
+
+  .dashboard-mock::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+  }
+
+  .dash-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dash-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dd1 { background: #ff5f57; }
+  .dd2 { background: #febc2e; }
+  .dd3 { background: #28c840; }
+
+  .dash-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    margin-left: 8px;
+  }
+
+  .dash-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .dash-metric {
+    background: rgba(0,229,255,0.04);
+    border: 1px solid var(--border);
+    padding: 12px;
+    text-align: center;
+  }
+
+  .dash-metric-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: var(--accent-cyan);
+    display: block;
+  }
+
+  .dash-metric-val.orange { color: var(--accent-orange); }
+  .dash-metric-val.green { color: var(--accent-green); }
+
+  .dash-metric-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .dash-map {
+    background: rgba(0,229,255,0.03);
+    border: 1px solid var(--border);
+    height: 140px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(0,229,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .map-pin {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 12px var(--accent-green);
+    animation: pingMap 2s infinite;
+  }
+
+  .map-pin.orange { background: var(--accent-orange); box-shadow: 0 0 12px var(--accent-orange); animation-delay: 0.5s; }
+  .map-pin.red { background: #f44336; box-shadow: 0 0 12px #f44336; animation-delay: 1s; }
+
+  @keyframes pingMap {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.5; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .dash-violations {
+    display: flex;
+    gap: 10px;
+  }
+
+  .violation-tag {
+    flex: 1;
+    background: rgba(255,87,34,0.07);
+    border: 1px solid rgba(255,87,34,0.2);
+    padding: 8px 12px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    color: var(--accent-orange);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .violation-count {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 900;
+    margin-left: auto;
+  }
+
+  .floating-badge {
+    position: absolute;
+    background: var(--bg-deep);
+    border: 1px solid var(--accent-green);
+    padding: 10px 16px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    color: var(--accent-green);
+    text-shadow: 0 0 10px var(--accent-green);
+    animation: floatBadge 3s ease-in-out infinite;
+    z-index: 3;
+  }
+
+  .fb1 { top: -20px; right: -20px; animation-delay: 0s; }
+  .fb2 { bottom: -20px; left: -20px; animation-delay: 1.5s; }
+
+  @keyframes floatBadge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .features-list { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+
+  .feature-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .feature-row:hover {
+    border-color: rgba(0,229,255,0.3);
+    background: rgba(0,229,255,0.03);
+    transform: translateX(4px);
+  }
+
+  .feature-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+  }
+
+  .feature-row h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .feature-row p {
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* ── HOW IT WORKS ── */
+  #how { background: var(--bg-deep); }
+
+  .steps-container {
+    margin-top: 60px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    position: relative;
+  }
+
+  .steps-container::before {
+    content: '';
+    position: absolute;
+    top: 36px;
+    left: calc(12.5%);
+    right: calc(12.5%);
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-orange));
+    opacity: 0.3;
+  }
+
+  .step {
+    padding: 0 20px;
+    text-align: center;
+    position: relative;
+  }
+
+  .step-num {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-cyan);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: var(--accent-cyan);
+    margin: 0 auto 24px;
+    background: var(--bg-deep);
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 0 30px rgba(0,229,255,0.2);
+    transition: all 0.3s;
+  }
+
+  .step:hover .step-num {
+    background: rgba(0,229,255,0.1);
+    box-shadow: 0 0 50px rgba(0,229,255,0.4);
+  }
+
+  .step:nth-child(2) .step-num { border-color: #7c4dff; color: #7c4dff; box-shadow: 0 0 30px rgba(124,77,255,0.2); }
+  .step:nth-child(3) .step-num { border-color: var(--accent-orange); color: var(--accent-orange); box-shadow: 0 0 30px rgba(255,87,34,0.2); }
+  .step:nth-child(4) .step-num { border-color: var(--accent-green); color: var(--accent-green); box-shadow: 0 0 30px rgba(0,230,118,0.2); }
+
+  .step h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .step p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ── MARKET ── */
+  #market { background: var(--bg-panel); }
+
+  .market-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    margin-top: 60px;
+  }
+
+  .market-circles {
+    position: relative;
+    height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .circle-ring {
+    position: absolute;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    border: 1px solid;
+    transition: all 0.4s;
+  }
+
+  .ring-tam {
+    width: 320px; height: 320px;
+    border-color: rgba(0,229,255,0.3);
+    background: rgba(0,229,255,0.04);
+  }
+
+  .ring-sam {
+    width: 220px; height: 220px;
+    border-color: rgba(255,87,34,0.4);
+    background: rgba(255,87,34,0.06);
+  }
+
+  .ring-som {
+    width: 130px; height: 130px;
+    border-color: rgba(0,230,118,0.5);
+    background: rgba(0,230,118,0.1);
+  }
+
+  .ring-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    font-weight: 700;
+    opacity: 0.8;
+  }
+
+  .ring-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+
+  .ring-tam .ring-label, .ring-tam .ring-val { color: var(--accent-cyan); }
+  .ring-sam .ring-label, .ring-sam .ring-val { color: var(--accent-orange); }
+  .ring-som .ring-label, .ring-som .ring-val { color: var(--accent-green); }
+
+  .tam-tooltip {
+    position: absolute;
+    top: 10px; right: -20px;
+    background: var(--bg-card);
+    border: 1px solid rgba(0,229,255,0.2);
+    padding: 8px 14px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    color: var(--accent-cyan);
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .market-stats { display: flex; flex-direction: column; gap: 24px; }
+
+  .mstat {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  .mstat:hover { border-color: rgba(0,229,255,0.3); transform: translateX(4px); }
+
+  .mstat-bar {
+    flex-shrink: 0;
+    width: 4px;
+    height: 48px;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 12px var(--accent-cyan);
+  }
+
+  .mstat:nth-child(2) .mstat-bar { background: var(--accent-orange); box-shadow: 0 0 12px var(--accent-orange); }
+  .mstat:nth-child(3) .mstat-bar { background: var(--accent-green); box-shadow: 0 0 12px var(--accent-green); }
+
+  .mstat-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .mstat-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--text-primary);
+  }
+
+  .mstat-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ── COMPETITORS ── */
+  #competitors { background: var(--bg-deep); }
+
+  .comp-table {
+    margin-top: 60px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .comp-head {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 2fr 2fr;
+    background: rgba(0,229,255,0.05);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+
+  .comp-row {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 2fr 2fr;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s;
+    align-items: center;
+  }
+
+  .comp-row:last-child { border-bottom: none; }
+  .comp-row:hover { background: rgba(0,229,255,0.02); }
+
+  .comp-row.highlight {
+    background: rgba(0,229,255,0.05);
+    border-left: 3px solid var(--accent-cyan);
+  }
+
+  .comp-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    color: var(--text-primary);
+  }
+
+  .comp-name.ours { color: var(--accent-cyan); }
+
+  .comp-type {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    display: inline-block;
+    border: 1px solid;
+    font-weight: 600;
+  }
+
+  .type-direct { color: var(--accent-orange); border-color: rgba(255,87,34,0.3); background: rgba(255,87,34,0.05); }
+  .type-us { color: var(--accent-cyan); border-color: rgba(0,229,255,0.3); background: rgba(0,229,255,0.05); }
+
+  .comp-strength, .comp-weakness {
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+    font-weight: 300;
+  }
+
+  .comp-weakness { color: rgba(255,87,34,0.7); }
+
+  /* ── FINANCIALS ── */
+  #financials { background: var(--bg-panel); }
+
+  .fin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+
+  .fin-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+
+  .fin-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.08);
+  }
+
+  .fin-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,229,255,0.03) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .fin-year {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .fin-rev {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .fin-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--accent-cyan);
+    margin-bottom: 20px;
+  }
+
+  .fin-card:nth-child(2) .fin-val { font-size: 2rem; }
+  .fin-card:nth-child(3) .fin-val { font-size: 2.2rem; color: var(--accent-green); text-shadow: 0 0 30px rgba(0,230,118,0.4); }
+
+  .fin-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .fin-line {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .fin-line .profit { color: var(--accent-green); }
+
+  .fin-bar-wrap {
+    height: 3px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+
+  .fin-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+    border-radius: 2px;
+    animation: growBar 1.5s ease-out both;
+    animation-play-state: paused;
+  }
+
+  .fin-bar.animate { animation-play-state: running; }
+
+  @keyframes growBar {
+    from { width: 0; }
+  }
+
+  /* ── VALIDATION ── */
+  #validation { background: var(--bg-deep); }
+
+  .val-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+
+  .val-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 36px 28px;
+    text-align: center;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .val-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 60px; height: 1px;
+    background: var(--accent-cyan);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .val-card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-6px); }
+  .val-card:hover::before { opacity: 1; }
+
+  .val-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--accent-cyan);
+    text-shadow: 0 0 40px rgba(0,229,255,0.5);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .val-card:nth-child(2) .val-num { color: var(--accent-green); text-shadow: 0 0 40px rgba(0,230,118,0.5); }
+  .val-card:nth-child(3) .val-num { color: var(--accent-orange); text-shadow: 0 0 40px rgba(255,87,34,0.5); }
+
+  .val-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .val-desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ── TECH STACK ── */
+  #tech { background: var(--bg-panel); }
+
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 60px;
+  }
+
+  .tech-chip {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 20px 16px;
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    transition: all 0.3s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tech-chip::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-cyan);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .tech-chip:hover { color: var(--accent-cyan); border-color: rgba(0,229,255,0.3); }
+  .tech-chip:hover::before { transform: scaleX(1); }
+
+  .tech-icon { font-size: 1.8rem; margin-bottom: 10px; display: block; }
+
+  /* ── CTA ── */
+  #cta {
+    background: var(--bg-deep);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #cta::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(0,229,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 120px 48px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .cta-inner .section-title { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 20px; }
+  .cta-inner .section-desc { margin: 0 auto 48px; text-align: center; max-width: 500px; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 2;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    padding: 40px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .footer-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    color: var(--accent-cyan);
+    text-shadow: var(--glow-cyan);
+  }
+
+  .footer-logo span { color: var(--accent-orange); }
+
+  .footer-copy {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+  }
+
+  .footer-links { display: flex; gap: 24px; }
+
+  .footer-links a {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .footer-links a:hover { color: var(--accent-cyan); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── COUNTER ── */
+  .counter { display: inline-block; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .section-inner { padding: 70px 20px; }
+    .problem-grid { grid-template-columns: 1fr; }
+    .solution-layout { grid-template-columns: 1fr; gap: 40px; }
+    .steps-container { grid-template-columns: 1fr 1fr; gap: 30px; }
+    .steps-container::before { display: none; }
+    .market-layout { grid-template-columns: 1fr; gap: 40px; }
+    .fin-grid { grid-template-columns: 1fr; }
+    .val-grid { grid-template-columns: 1fr; }
+    .tech-grid { grid-template-columns: repeat(2, 1fr); }
+    .comp-head, .comp-row { grid-template-columns: 1.5fr 1fr; }
+    .comp-head span:nth-child(n+3), .comp-row span:nth-child(n+3) { display: none; }
+    .stats-bar { flex-wrap: wrap; }
+    .stat-item { min-width: 50%; }
+    footer { flex-direction: column; text-align: center; }
+    .hero-title { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Traffic<span>IQ</span></a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#market">Market</a></li>
+    <li><a href="#financials">Financials</a></li>
+    <li><a href="#validation">Validation</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Request Demo</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-content">
+    <div class="hero-tag">AI-Powered Urban Mobility Platform</div>
+    <h1 class="hero-title">
+      <span class="cyan">Smarter</span> Traffic.<br>
+      <span class="orange">Safer</span> Streets.<br>
+      Saved Time.
+    </h1>
+    <p class="hero-sub">
+      TrafficIQ combines computer vision and real-time AI to transform how cities manage parking and enforce road safety — eliminating congestion, reducing accidents, and making urban commuting predictable.
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('solution').scrollIntoView({behavior:'smooth'})">Explore Solution</button>
+      <button class="btn-secondary" onclick="document.getElementById('market').scrollIntoView({behavior:'smooth'})">View Market Data</button>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-num orange"><span class="counter" data-target="30">0</span>%</span>
+    <span class="stat-label">Metro Traffic from Parking Search</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num"><span class="counter" data-target="45">0</span>%</span>
+    <span class="stat-label">Two-Wheeler Deaths from No Helmet</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num green">$60<span style="font-size:1.4rem">B</span></span>
+    <span class="stat-label">Global Smart Mobility Market TAM</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num"><span class="counter" data-target="92">0</span>%</span>
+    <span class="stat-label">Prototype Approval Rate</span>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="section-inner">
+    <div class="section-label">The Challenge</div>
+    <h2 class="section-title reveal">Urban Mobility Is<br>Broken & Dangerous</h2>
+    <p class="section-desc reveal">Metro cities across India face a twin crisis — parking chaos consuming one-third of road capacity, and preventable road fatalities from poor safety enforcement.</p>
+
+    <div class="problem-grid">
+      <div class="problem-card reveal">
+        <div class="problem-icon">🅿️</div>
+        <h3>Parking Chaos</h3>
+        <p>Drivers circle endlessly searching for parking spots, contributing up to 30% of total metro traffic volume. This wastes time, burns fuel, and worsens congestion for everyone on the road.</p>
+        <span class="stat-badge">30% of metro traffic</span>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-icon">⛑️</div>
+        <h3>Helmet Non-Compliance</h3>
+        <p>45% of two-wheeler fatalities are directly linked to riders not wearing helmets. Manual enforcement is inconsistent and reactive — catching violations after the risk has already been taken.</p>
+        <span class="stat-badge">45% of fatalities preventable</span>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-icon">🚦</div>
+        <h3>Poor Real-Time Enforcement</h3>
+        <p>Traffic police rely on manual observation and limited bandwidth. Without automated systems, violations go undetected, deterrence is low, and compliance rates remain poor city-wide.</p>
+        <span class="stat-badge">Manual & reactive</span>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-icon">📊</div>
+        <h3>No Data-Driven Systems</h3>
+        <p>Cities lack unified intelligence platforms that track parking occupancy, traffic flow, and safety incidents in real time — making proactive management and planning virtually impossible.</p>
+        <span class="stat-badge">Fragmented infrastructure</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="section-inner">
+    <div class="section-label">Our Platform</div>
+    <h2 class="section-title reveal">One Unified AI Platform<br>for Urban Intelligence</h2>
+    <p class="section-desc reveal">TrafficIQ integrates IoT sensors, CCTV feeds, and AI-driven analytics into a single dashboard — giving city authorities and traffic police real-time visibility and automated enforcement.</p>
+
+    <div class="solution-layout">
+      <div class="solution-visual reveal">
+        <div class="floating-badge fb1">● LIVE MONITORING</div>
+        <div class="floating-badge fb2" style="border-color: var(--accent-orange); color: var(--accent-orange); text-shadow: 0 0 10px var(--accent-orange);">⚠ VIOLATION DETECTED</div>
+        <div class="dashboard-mock">
+          <div class="dash-header">
+            <span class="dash-dot dd1"></span>
+            <span class="dash-dot dd2"></span>
+            <span class="dash-dot dd3"></span>
+            <span class="dash-title">TRAFFICIQ — CITY DASHBOARD</span>
+          </div>
+          <div class="dash-metrics">
+            <div class="dash-metric">
+              <span class="dash-metric-val">247</span>
+              <span class="dash-metric-label">Slots Available</span>
+            </div>
+            <div class="dash-metric">
+              <span class="dash-metric-val orange" id="violationCount">12</span>
+              <span class="dash-metric-label">Violations Today</span>
+            </div>
+            <div class="dash-metric">
+              <span class="dash-metric-val green">98.2%</span>
+              <span class="dash-metric-label">System Uptime</span>
+            </div>
+          </div>
+          <div class="dash-map">
+            <div class="map-grid"></div>
+            <div class="map-pin" style="top:30%;left:25%;"></div>
+            <div class="map-pin orange" style="top:55%;left:60%;"></div>
+            <div class="map-pin" style="top:70%;left:35%;"></div>
+            <div class="map-pin red" style="top:20%;left:75%;"></div>
+            <div class="map-pin orange" style="top:45%;left:45%;"></div>
+          </div>
+          <div class="dash-violations">
+            <div class="violation-tag">
+              🪖 No Helmet
+              <span class="violation-count" id="helmetCount">8</span>
+            </div>
+            <div class="violation-tag">
+              🚫 No Parking
+              <span class="violation-count" id="parkCount">4</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="features-list">
+          <div class="feature-row">
+            <div class="feature-icon">🎯</div>
+            <div>
+              <h4>Real-Time Parking Availability</h4>
+              <p>IoT sensors map every parking slot live. Drivers see availability instantly on their phones — no more endless searching.</p>
+            </div>
+          </div>
+          <div class="feature-row">
+            <div class="feature-icon">🤖</div>
+            <div>
+              <h4>AI Helmet Detection</h4>
+              <p>Computer vision analyzes CCTV feeds at traffic signals, identifying two-wheeler riders without helmets and auto-generating violation records.</p>
+            </div>
+          </div>
+          <div class="feature-row">
+            <div class="feature-icon">📡</div>
+            <div>
+              <h4>Adaptive Signal Intelligence</h4>
+              <p>Traffic signals adapt to real-time vehicle density, reducing unnecessary stops and improving average commute times city-wide.</p>
+            </div>
+          </div>
+          <div class="feature-row">
+            <div class="feature-icon">📊</div>
+            <div>
+              <h4>Live Authority Dashboard</h4>
+              <p>A unified web dashboard gives traffic police and municipal corporations full operational visibility, incident alerts, and analytics.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div class="section-label">Process</div>
+    <h2 class="section-title reveal">How TrafficIQ Works</h2>
+    <p class="section-desc reveal">From sensor to enforcement in milliseconds — a seamless pipeline built for city-scale deployment.</p>
+
+    <div class="steps-container">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <h4>Capture</h4>
+        <p>IoT sensors and CCTV cameras continuously capture parking occupancy data and traffic feeds across the city.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">02</div>
+        <h4>Analyze</h4>
+        <p>AI and computer vision models process streams in real time — detecting helmets, parking violations, and congestion patterns.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">03</div>
+        <h4>Alert</h4>
+        <p>Violations are flagged instantly. Authorities receive automated alerts on the dashboard. Drivers get parking guidance on their phones.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">04</div>
+        <h4>Act</h4>
+        <p>Traffic signals adapt, slot reservations update, and enforcement actions are logged — creating a smarter, self-improving urban system.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section id="market">
+  <div class="section-inner">
+    <div class="section-label">Market Opportunity</div>
+    <h2 class="section-title reveal">A Massive &<br>Underserved Market</h2>
+    <p class="section-desc reveal">India's rapid urbanization and smart city investment create a perfect window for TrafficIQ's scalable, cost-effective platform.</p>
+
+    <div class="market-layout">
+      <div class="reveal">
+        <div class="market-circles">
+          <div class="circle-ring ring-tam">
+            <span class="ring-label">TAM</span>
+            <span class="ring-val">$60B</span>
+          </div>
+          <div class="circle-ring ring-sam">
+            <span class="ring-label">SAM</span>
+            <span class="ring-val">$4B</span>
+          </div>
+          <div class="circle-ring ring-som">
+            <span class="ring-label">SOM</span>
+            <span class="ring-val">$1.2M</span>
+          </div>
+          <div class="tam-tooltip">Source: Fortune Business Insights, 2024</div>
+        </div>
+      </div>
+
+      <div class="market-stats reveal">
+        <div class="mstat">
+          <div class="mstat-bar"></div>
+          <div>
+            <div class="mstat-label">Total Addressable Market</div>
+            <div class="mstat-val">$60 Billion</div>
+            <div class="mstat-desc">Global smart mobility market</div>
+          </div>
+        </div>
+        <div class="mstat">
+          <div class="mstat-bar"></div>
+          <div>
+            <div class="mstat-label">Serviceable Available Market</div>
+            <div class="mstat-val">$4 Billion</div>
+            <div class="mstat-desc">India smart mobility sector</div>
+          </div>
+        </div>
+        <div class="mstat">
+          <div class="mstat-bar"></div>
+          <div>
+            <div class="mstat-label">Serviceable Obtainable Market</div>
+            <div class="mstat-val">$1.2 Million</div>
+            <div class="mstat-desc">Revenue target — first 2 years</div>
+          </div>
+        </div>
+        <div style="margin-top:8px; padding: 16px 20px; background: rgba(0,229,255,0.04); border: 1px solid var(--border);">
+          <div style="font-family:'Rajdhani',sans-serif; font-size:0.75rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px; font-weight:600;">Target: Major Indian Metro Cities</div>
+          <div style="font-size:0.85rem; color:var(--text-secondary); line-height:1.7; font-weight:300;">Focused on cities implementing Smart City Mission infrastructure — where congestion, parking shortages, and helmet non-compliance are critical daily problems.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPETITORS -->
+<section id="competitors">
+  <div class="section-inner">
+    <div class="section-label">Competitive Landscape</div>
+    <h2 class="section-title reveal">Our Edge Over<br>the Competition</h2>
+    <p class="section-desc reveal">Global players are powerful but expensive and fragmented. TrafficIQ delivers a unified, India-first, cost-effective alternative.</p>
+
+    <div class="comp-table reveal">
+      <div class="comp-head">
+        <span>Company</span>
+        <span>Type</span>
+        <span>Strength</span>
+        <span>Weakness</span>
+      </div>
+      <div class="comp-row highlight">
+        <span class="comp-name ours">TrafficIQ ✦</span>
+        <span class="comp-type type-us">US</span>
+        <span class="comp-strength" style="color:var(--accent-cyan);">Unified AI + IoT, India-built, scalable, cost-effective, real-time parking + helmet enforcement in one platform</span>
+        <span class="comp-weakness" style="color:var(--text-muted);">Early-stage, building scale</span>
+      </div>
+      <div class="comp-row">
+        <span class="comp-name">Vehant Technologies</span>
+        <span class="comp-type type-direct">Direct</span>
+        <span class="comp-strength">Strong AI traffic detection</span>
+        <span class="comp-weakness">High deployment cost</span>
+      </div>
+      <div class="comp-row">
+        <span class="comp-name">Siemens Mobility</span>
+        <span class="comp-type type-direct">Direct</span>
+        <span class="comp-strength">Global smart traffic leader</span>
+        <span class="comp-weakness">Very expensive, no India focus</span>
+      </div>
+      <div class="comp-row">
+        <span class="comp-name">INRIX</span>
+        <span class="comp-type type-direct">Direct</span>
+        <span class="comp-strength">Strong traffic data analytics</span>
+        <span class="comp-weakness">Limited enforcement tools</span>
+      </div>
+      <div class="comp-row">
+        <span class="comp-name">Google Maps / Waze</span>
+        <span class="comp-type" style="color:var(--text-muted);border-color:var(--border);background:transparent;">Indirect</span>
+        <span class="comp-strength">Massive user base</span>
+        <span class="comp-weakness">No real-time parking, no enforcement</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINANCIALS -->
+<section id="financials">
+  <div class="section-inner">
+    <div class="section-label">Financial Projections</div>
+    <h2 class="section-title reveal">3-Year Growth Trajectory</h2>
+    <p class="section-desc reveal">Conservative projections based on SaaS subscriptions and licensing deals with municipal corporations. Currency: Indian Rupee (INR).</p>
+
+    <div class="fin-grid">
+      <div class="fin-card reveal">
+        <div class="fin-year">Year 01</div>
+        <div class="fin-rev">Revenue</div>
+        <div class="fin-val">₹11L</div>
+        <div class="fin-bar-wrap"><div class="fin-bar" style="width:35%"></div></div>
+        <div class="fin-breakdown" style="margin-top:20px;">
+          <div class="fin-line"><span>Total Expenses</span><span>₹7,00,000</span></div>
+          <div class="fin-line"><span>Net Profit</span><span class="profit">₹4,00,000</span></div>
+        </div>
+      </div>
+      <div class="fin-card reveal">
+        <div class="fin-year">Year 02</div>
+        <div class="fin-rev">Revenue</div>
+        <div class="fin-val">₹30L</div>
+        <div class="fin-bar-wrap"><div class="fin-bar" style="width:65%"></div></div>
+        <div class="fin-breakdown" style="margin-top:20px;">
+          <div class="fin-line"><span>Total Expenses</span><span>₹18,00,000</span></div>
+          <div class="fin-line"><span>Net Profit</span><span class="profit">₹12,00,000</span></div>
+        </div>
+      </div>
+      <div class="fin-card reveal">
+        <div class="fin-year">Year 03</div>
+        <div class="fin-rev">Revenue</div>
+        <div class="fin-val">₹72L</div>
+        <div class="fin-bar-wrap"><div class="fin-bar" style="width:100%"></div></div>
+        <div class="fin-breakdown" style="margin-top:20px;">
+          <div class="fin-line"><span>Total Expenses</span><span>₹45,00,000</span></div>
+          <div class="fin-line"><span>Net Profit</span><span class="profit">₹27,00,000</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:32px; padding:20px 28px; background:var(--bg-card); border:1px solid var(--border); display:flex; align-items:center; gap:16px;" class="reveal">
+      <div style="width:3px;height:40px;background:var(--accent-cyan);box-shadow:0 0 12px var(--accent-cyan);flex-shrink:0;"></div>
+      <div>
+        <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:0.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Revenue Model</div>
+        <div style="font-size:0.9rem;color:var(--text-secondary);">Primary: <span style="color:var(--accent-cyan);">SaaS Subscriptions</span> — recurring monthly/annual fees from municipal corporations &nbsp;|&nbsp; Secondary: <span style="color:var(--accent-orange);">Licensing</span> — technology licensing to parking operators and smart city vendors</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALIDATION -->
+<section id="validation">
+  <div class="section-inner">
+    <div class="section-label">Market Validation</div>
+    <h2 class="section-title reveal">Validated by Real Users</h2>
+    <p class="section-desc reveal">We went out of the building — conducting in-person and virtual interviews — with strong demand signals from commuters, officials, and daily riders.</p>
+
+    <div class="val-grid">
+      <div class="val-card reveal">
+        <div class="val-num"><span class="counter" data-target="17">0</span></div>
+        <div class="val-label">Users Interviewed</div>
+        <div class="val-desc">5 in-person conversations and 12 virtual sessions with commuters, traffic police, and municipal employees across metro areas.</div>
+      </div>
+      <div class="val-card reveal">
+        <div class="val-num"><span class="counter" data-target="35">0</span></div>
+        <div class="val-label">Loved the Prototype</div>
+        <div class="val-desc">Out of 38 prototype testers, 35 expressed strong positive reception — validating the UI dashboard concept and core AI detection features.</div>
+      </div>
+      <div class="val-card reveal">
+        <div class="val-num"><span class="counter" data-target="13">0</span></div>
+        <div class="val-label">Dissatisfied with Alternatives</div>
+        <div class="val-desc">13 of 16 users who rated this problem as important were actively unhappy with current alternatives like manual enforcement and basic apps.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:40px; display:grid; grid-template-columns:1fr 1fr; gap:24px;" class="reveal">
+      <div style="background:var(--bg-card);border:1px solid var(--border);padding:28px;">
+        <div style="font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:2px;font-size:0.78rem;text-transform:uppercase;color:var(--accent-green);margin-bottom:14px;">❤ What Users Loved</div>
+        <p style="font-size:0.88rem;color:var(--text-secondary);line-height:1.8;font-weight:300;">Real-time parking visibility, helmet detection automation, unified dashboard for authorities, and the scalability vision from pilot to city-wide rollout. Officials appreciated the potential for reduced manual workload.</p>
+      </div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);padding:28px;">
+        <div style="font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:2px;font-size:0.78rem;text-transform:uppercase;color:var(--accent-orange);margin-bottom:14px;">⚡ Areas to Improve</div>
+        <p style="font-size:0.88rem;color:var(--text-secondary);line-height:1.8;font-weight:300;">Dashboard complexity flagged as intimidating for first-time users. Officials raised concerns about installation costs and data privacy. Consistency of real-time accuracy was cited as critical to maintaining trust.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="tech">
+  <div class="section-inner">
+    <div class="section-label">Technology</div>
+    <h2 class="section-title reveal">Built on Proven,<br>Scalable Technology</h2>
+
+    <div class="tech-grid">
+      <div class="tech-chip reveal"><span class="tech-icon">👁️</span>Computer Vision</div>
+      <div class="tech-chip reveal"><span class="tech-icon">🧠</span>AI / ML Models</div>
+      <div class="tech-chip reveal"><span class="tech-icon">📡</span>IoT Sensors</div>
+      <div class="tech-chip reveal"><span class="tech-icon">📷</span>CCTV Integration</div>
+      <div class="tech-chip reveal"><span class="tech-icon">☁️</span>Cloud Computing</div>
+      <div class="tech-chip reveal"><span class="tech-icon">📊</span>Real-Time Analytics</div>
+      <div class="tech-chip reveal"><span class="tech-icon">🖥️</span>Web Dashboard</div>
+      <div class="tech-chip reveal"><span class="tech-icon">🔒</span>Data Privacy Layer</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-inner">
+    <div class="section-label" style="justify-content:center;margin-bottom:16px;">Get Involved</div>
+    <h2 class="section-title reveal">Ready to Make Cities<br><span style="color:var(--accent-cyan);">Smarter</span> & <span style="color:var(--accent-green);">Safer</span>?</h2>
+    <p class="section-desc reveal">Whether you're a city authority, smart city partner, investor, or parking operator — we'd love to show you TrafficIQ in action.</p>
+    <div class="hero-actions reveal">
+      <button class="btn-primary">Request a Live Demo</button>
+      <button class="btn-secondary">Partner with Us</button>
+    </div>
+    <div style="margin-top:48px;display:flex;gap:40px;justify-content:center;flex-wrap:wrap;" class="reveal">
+      <div style="text-align:center;">
+        <div style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:900;color:var(--accent-cyan);margin-bottom:4px;">RGUKT RK Valley</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:0.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);">University Partner — Kadapa</div>
+      </div>
+      <div style="width:1px;background:var(--border);"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:900;color:var(--accent-orange);margin-bottom:4px;">Wadhwani Foundation</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:0.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);">Program Partner</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Traffic<span>IQ</span></div>
+  <div class="footer-copy">© 2025 TrafficIQ · Smarter Traffic. Safer Streets. Saved Time.</div>
+  <div class="footer-links">
+    <a href="#problem">Problem</a>
+    <a href="#solution">Solution</a>
+    <a href="#market">Market</a>
+    <a href="#cta">Contact</a>
+  </div>
+</footer>
+
+<script>
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => {
+        entry.target.classList.add('visible');
+        // Trigger fin bars
+        const bar = entry.target.querySelector('.fin-bar');
+        if (bar) bar.classList.add('animate');
+      }, i * 80);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+
+// ── COUNTER ANIMATION ──
+const counters = document.querySelectorAll('.counter');
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = +el.dataset.target;
+      let current = 0;
+      const step = target / 40;
+      const interval = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = Math.floor(current);
+        if (current >= target) clearInterval(interval);
+      }, 30);
+      counterObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(el => counterObserver.observe(el));
+
+// ── LIVE DASHBOARD SIMULATION ──
+setInterval(() => {
+  const v = document.getElementById('violationCount');
+  const h = document.getElementById('helmetCount');
+  const p = document.getElementById('parkCount');
+  if (v && h && p) {
+    const hv = Math.floor(Math.random() * 5) + 6;
+    const pv = Math.floor(Math.random() * 3) + 3;
+    h.textContent = hv;
+    p.textContent = pv;
+    v.textContent = hv + pv;
+  }
+}, 3000);
+
+// ── NAV ACTIVE HIGHLIGHT ──
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current
+      ? 'var(--accent-cyan)'
+      : '';
+  });
+});
+</script>
+</body>
+</html>
